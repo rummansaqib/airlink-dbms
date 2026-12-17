@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirLink DBMS — Rumman Saqib</title>
+<meta name="description" content="AirLink DBMS by Rumman Saqib: relational airline database for flights, passengers and bookings, runnable in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--ink:#16203A;--muted:#5A6580;--line:#DCE1EA;--accent:#2F54EB;--soft:#E3E9FF;--err:#C93D62}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:16px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:26px 0 8px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.02em;line-height:1.1}
+h1 small{display:block;font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font:600 14px Figtree,sans-serif;text-decoration:none;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;padding:18px 0 40px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.card h2{font-size:17px;margin-bottom:10px}
+.presets{display:grid;gap:8px}
+.presets button{text-align:left;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font:600 14px Figtree,sans-serif;color:var(--ink);cursor:pointer;transition:all .2s}
+.presets button:hover,.presets button.on{border-color:var(--accent);background:var(--soft)}
+.side{display:grid;gap:18px;align-content:start}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 4px}
+select,input{width:100%;height:42px;border-radius:10px;border:1.5px solid var(--line);padding:0 10px;font:16px Figtree,sans-serif;background:var(--surface);color:var(--ink)}
+.act{margin-top:10px;width:100%;justify-content:center}
+textarea{width:100%;min-height:170px;border-radius:14px;border:1.5px solid var(--line);padding:14px;font:14px/1.55 "JetBrains Mono",monospace;background:#0F1626;color:#E9EDF6;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)}
+.tablewrap{overflow:auto;margin-top:14px;border:1.5px solid var(--line);border-radius:14px;max-height:460px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft);font-weight:700}
+tr:last-child td{border-bottom:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{height:36px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font:600 13px Figtree,sans-serif;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+pre.schema{font:13px/1.5 "JetBrains Mono",monospace;background:#0F1626;color:#E9EDF6;padding:14px;border-radius:14px;overflow:auto;max-height:420px}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 0 26px}
+.grid>*,.side>*{min-width:0}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AirLink DBMS<small>Airline management database · runs in your browser</small></h1>
+  <div class="links">
+    <a class="btn primary" href="https://github.com/rummansaqib/airlink-dbms" target="_blank" rel="noopener">View SQL source</a>
+    <a class="btn" href="https://rummansaqib.com/#projects">Portfolio</a>
+    <button class="btn" id="reset" type="button">Reset database</button>
+  </div>
+</header>
+<div class="grid">
+  <div class="side">
+    <div class="card"><h2>Ready-made queries</h2><div class="presets" id="presets"></div></div>
+    <div class="card" id="actions"><h2>Book & cancel</h2>
+<label for="fl">Flight</label><select id="fl"></select>
+<label for="px">Passenger</label><select id="px"></select>
+<label for="cl">Class</label><select id="cl"><option>Economy</option><option>Business</option></select>
+<label for="st">Seat</label><input id="st" placeholder="e.g. 7C" maxlength="4">
+<button class="btn primary act" id="book" type="button">Book seat</button>
+<label for="bk" style="margin-top:16px">Cancel a booking</label><select id="bk"></select>
+<button class="btn act" id="cancel" type="button">Cancel booking</button><p class="status" id="actStatus" style="margin-top:8px"></p></div>
+  </div>
+  <div class="card">
+    <div class="tabs"><button class="on" data-t="query" type="button">Run SQL</button><button data-t="schema" type="button">Schema</button></div>
+    <div id="t-query">
+      <label for="sql">Write any SQL query (SQLite syntax)</label>
+      <textarea id="sql" spellcheck="false"></textarea>
+      <div class="row"><button class="btn primary" id="run" type="button">Run query</button><span class="status" id="status">Loading database…</span></div>
+      <div class="tablewrap" id="result"></div>
+    </div>
+    <div id="t-schema" class="hidden"><pre class="schema" id="schema"></pre></div>
+  </div>
+</div>
+<footer>Built by Rumman Saqib · runs SQLite in your browser with sql.js · <a href="https://rummansaqib.com">rummansaqib.com</a></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id);
+  const status=$('status'),sqlBox=$('sql'),result=$('result');
+  let db,schemaSql,seedSql,presets=[];
+  function setStatus(t,err){status.textContent=t;status.className='status'+(err?' err':'');}
+  function esc(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+  function render(res){
+    if(!res.length){result.innerHTML='<p style="padding:14px" class="status">Query ran. No rows to show.</p>';return;}
+    const r=res[res.length-1];
+    result.innerHTML='<table><thead><tr>'+r.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+      r.values.map(row=>'<tr>'+row.map(v=>'<td>'+(v===null?'<i>NULL</i>':esc(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  }
+  function run(sql){
+    try{const t=performance.now();const res=db.exec(sql);render(res);const rows=res.length?res[res.length-1].values.length:0;setStatus(rows+' row'+(rows===1?'':'s')+' · '+Math.round(performance.now()-t)+' ms');persist();}
+    catch(e){setStatus(e.message,true);result.innerHTML='';}
+  }
+  function persist(){try{const b=db.export();let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));localStorage.setItem('airlink-dbms:db',btoa(s));}catch(e){}}
+  function restore(SQL){try{const s=localStorage.getItem('airlink-dbms:db');if(!s)return null;const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new SQL.Database(u);}catch(e){return null}}
+  try{
+    const [SQL,s,seed,q]=await Promise.all([
+      initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/'+f}),
+      fetch('sql/schema.sql').then(r=>r.text()),fetch('sql/seed.sql').then(r=>r.text()),fetch('sql/queries.sql').then(r=>r.text())]);
+    schemaSql=s;seedSql=seed;
+    db=restore(SQL);
+    if(!db){db=new SQL.Database();db.exec(schemaSql);db.exec(seedSql);}
+    window.__fresh=()=>{db=new SQL.Database();db.exec(schemaSql);db.exec(seedSql);};
+    $('schema').textContent=schemaSql;
+    const parts=q.split(/^-- name: (.*)$/m).slice(1);
+    for(let i=0;i<parts.length;i+=2)presets.push({name:parts[i].trim(),sql:parts[i+1].trim()});
+    const box=$('presets');
+    presets.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p.name;b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sqlBox.value=p.sql;run(p.sql);};box.appendChild(b);if(i===0)b.click();});
+    $('run').onclick=()=>run(sqlBox.value);
+    sqlBox.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run(sqlBox.value);});
+    $('reset').onclick=()=>{window.__fresh();persist();refreshForm();if(presets[0])box.querySelector('button').click();setStatus('Database reset to the sample data.');};
+    document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('t-query').classList.toggle('hidden',b.dataset.t!=='query');$('t-schema').classList.toggle('hidden',b.dataset.t!=='schema');});
+    const one=(sql,params)=>{const st=db.prepare(sql);st.bind(params||[]);const rows=[];while(st.step())rows.push(st.getAsObject());st.free();return rows;};
+    const exec=(sql,params)=>{const st=db.prepare(sql);st.run(params||[]);st.free();};
+    function actStatus(t,err){const el=$('actStatus');el.textContent=t;el.className='status'+(err?' err':'');}
+    function fill(id,rows,label,value){const el=$(id);el.innerHTML=rows.map(r=>'<option value="'+esc(r[value])+'">'+esc(r[label])+'</option>').join('');}
+    
+    function refreshForm(){
+      fill('fl',one("SELECT flight_id, flight_no || '  ' || origin || '→' || destination || '  (' || remaining || ' left)' AS label FROM flight_load ORDER BY departs_at"),'label','flight_id');
+      fill('px',one("SELECT passenger_id, full_name FROM passengers ORDER BY full_name"),'full_name','passenger_id');
+      const live=one("SELECT b.booking_id, f.flight_no || ' ' || b.seat || ' — ' || p.full_name AS label FROM bookings b JOIN flights f ON f.flight_id=b.flight_id JOIN passengers p ON p.passenger_id=b.passenger_id WHERE b.status='Confirmed' ORDER BY f.flight_no, b.seat");
+      fill('bk',live.length?live:[{booking_id:'',label:'No confirmed bookings'}],'label','booking_id');
+    }
+    $('book').onclick=()=>{
+      const flight=+$('fl').value,pax=+$('px').value,cls=$('cl').value,seat=$('st').value.trim().toUpperCase();
+      if(!/^\d{1,2}[A-F]$/.test(seat)){actStatus('Enter a seat like 7C (row number + letter A–F).',true);return;}
+      const f=one("SELECT base_fare, remaining FROM flight_load JOIN flights USING(flight_id) WHERE flight_id=?",[flight])[0];
+      if(!f||f.remaining<1){actStatus('That flight is full.',true);return;}
+      if(one("SELECT 1 FROM bookings WHERE flight_id=? AND seat=? AND status='Confirmed'",[flight,seat]).length){actStatus('Seat '+seat+' is already taken.',true);return;}
+      const fare=cls==='Business'?f.base_fare*2:f.base_fare;
+      exec("DELETE FROM bookings WHERE flight_id=? AND seat=? AND status='Cancelled'",[flight,seat]);
+      exec("INSERT INTO bookings (flight_id, passenger_id, seat, class, fare_paid) VALUES (?,?,?,?,?)",[flight,pax,seat,cls,fare]);
+      persist();refreshForm();actStatus('Booked seat '+seat+' · fare Rs '+fare.toLocaleString()+'.');$('st').value='';
+      const b=document.querySelector('#presets button');if(b)b.click();
+    };
+    $('cancel').onclick=()=>{
+      const id=$('bk').value;if(!id){actStatus('No confirmed bookings.',true);return;}
+      exec("UPDATE bookings SET status='Cancelled' WHERE booking_id=?",[+id]);persist();refreshForm();actStatus('Booking cancelled.');
+      const b=document.querySelector('#presets button');if(b)b.click();
+    };
+
+    refreshForm();
+  }catch(e){setStatus('Could not load the database: '+e.message,true);}
+})();
+</script>
+</body>
+</html>
